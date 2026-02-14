@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import expressAsyncHandler from 'express-async-handler';
 import createHttpError from 'http-errors';
+import { getData, setData } from '../configs';
 import { User } from '../schemas';
 import { createResponse, generateToken } from '../utils';
 
@@ -124,11 +125,98 @@ export const sendVerificationMail = expressAsyncHandler(
     if (!user) {
       return next(new createHttpError.NotFound('User not found'));
     }
+    if (user.is_verified === true) {
+      return next(new createHttpError.BadRequest('User is already verified'));
+    }
 
-    const code = Math.floor(100000 + Math.random() * 900000); // Generate a random 6-digit code
+    const code = Math.floor(100000 + Math.random() * 900000);
+    await setData(`email_verification:${user.email}`, String(code), 300);
 
+    //  Send verification email :: TODO
     createResponse(res, 200, 'Email verification sent successfully', null);
   },
 );
 
-export const verifyMail = expressAsyncHandler(async (req, res, next) => {});
+export const verifyMail = expressAsyncHandler(async (req, res, next) => {
+  const { code } = req.body;
+  const user = await User.findById(req?.user?.id);
+  if (!user) {
+    return next(new createHttpError.NotFound('User not found'));
+  }
+  if (user.is_verified === true) {
+    return next(new createHttpError.BadRequest('User is already verified'));
+  }
+  const storedCode = await getData(`email_verification:${user.email}`);
+  if (!storedCode) {
+    return next(new createHttpError.BadRequest('Verification code is expired'));
+  }
+
+  if (storedCode !== code) {
+    return next(
+      new createHttpError.BadRequest('Verification code dose not match'),
+    );
+  }
+
+  user.is_verified = true;
+  user.is_active = true;
+  await user.save();
+  createResponse(res, 200, 'Email verified successfully', null);
+});
+
+export const forgotPassword = expressAsyncHandler(async (req, res, next) => {
+  const { email } = req.body;
+  const user = await User.findOne({ email });
+  if (user?.is_verified === false) {
+    return next(new createHttpError.BadRequest('Your account is not verified'));
+  }
+  if (user?.provider === 'oauth') {
+    return next(
+      new createHttpError.BadRequest('You try to login with google or github'),
+    );
+  }
+  if (!user) {
+    return next(new createHttpError.NotFound('User not found'));
+  }
+  const code = Math.floor(100000 + Math.random() * 900000); // Generate a random 6-digit code
+  await setData(`forgot_password:${user.email}`, String(code), 300);
+  //  Send verification email :: TODO
+  createResponse(res, 200, 'Email verification sent successfully', null);
+});
+
+export const verifyForgotPasswordCode = expressAsyncHandler(
+  async (req, res, next) => {
+    const { code, email } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) {
+      return next(new createHttpError.NotFound('User not found'));
+    }
+    const storedCode = await getData(`forgot_password:${user.email}`);
+    if (!storedCode) {
+      return next(
+        new createHttpError.BadRequest('Verification code is expired'),
+      );
+    }
+
+    if (storedCode !== code) {
+      return next(
+        new createHttpError.BadRequest('Verification code dose not match'),
+      );
+    }
+    createResponse(res, 200, 'Code verified successfully', null);
+  },
+);
+
+export const resetPassword = expressAsyncHandler(async (req, res, next) => {
+  const { email, newPassword, confirmPassword } = req.body;
+  if (newPassword !== confirmPassword) {
+    return next(new createHttpError.BadRequest('Passwords do not match'));
+  }
+  const user = await User.findOne({ email });
+  if (!user) {
+    return next(new createHttpError.NotFound('User not found'));
+  }
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  user.password = hashedPassword;
+  await user.save();
+  createResponse(res, 200, 'Password Reset successfully', null);
+});
