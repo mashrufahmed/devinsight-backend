@@ -25,6 +25,7 @@
     "express-async-handler": "1.2.0",
     "helmet": "8.1.0",
     "http-errors": "2.0.1",
+    "ioredis": "5.9.3",
     "jsonwebtoken": "9.0.3",
     "mongoose": "9.2.1",
     "morgan": "1.10.1",

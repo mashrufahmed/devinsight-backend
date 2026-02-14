@@ -4,6 +4,7 @@
 /Post loginWithOauth **Done**
 /Put updateUser **Done**
 /Patch updatePassword **Done**
+
 ===========TODO===========
 || Implement Redis For OTP ||
 // TODO : Send Verification Mail && Verify Email

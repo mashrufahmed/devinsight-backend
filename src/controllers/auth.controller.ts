@@ -117,3 +117,18 @@ export const updatePassword = expressAsyncHandler(async (req, res, next) => {
   await user.save();
   createResponse(res, 200, 'Password updated successfully', null);
 });
+
+export const sendVerificationMail = expressAsyncHandler(
+  async (req, res, next) => {
+    const user = await User.findById(req?.user?.id);
+    if (!user) {
+      return next(new createHttpError.NotFound('User not found'));
+    }
+
+    const code = Math.floor(100000 + Math.random() * 900000); // Generate a random 6-digit code
+
+    createResponse(res, 200, 'Email verification sent successfully', null);
+  },
+);
+
+export const verifyMail = expressAsyncHandler(async (req, res, next) => {});

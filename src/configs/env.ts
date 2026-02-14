@@ -6,6 +6,7 @@ const _config = z.object({
   JWT_SECRET: z.string(),
   PORT: z.coerce.number().default(3333),
   DATABASE_URL: z.string(),
+  REDIS_URL: z.string(),
 });
 
 const _env = _config.safeParse(process.env);
