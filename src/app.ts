@@ -2,7 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import morgan from 'morgan';
 import { globalError } from './middlewares';
-import authRouter from './routers/auth.route';
+import { authRouter } from './routers';
 
 const app = express();
 

@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import createHttpError from 'http-errors';
-import User from '../schemas/user.schema';
-import { verifyToken } from '../utils/jwt-generate';
+import { User } from '../schemas';
+import { verifyToken } from '../utils';
 
 export const isAuthenticated = async (
   req: Request,

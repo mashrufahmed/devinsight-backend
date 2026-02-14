@@ -1,9 +1,8 @@
 import bcrypt from 'bcryptjs';
 import expressAsyncHandler from 'express-async-handler';
 import createHttpError from 'http-errors';
-import User from '../schemas/user.schema';
-import { generateToken } from '../utils/jwt-generate';
-import { createResponse } from '../utils/response';
+import { User } from '../schemas';
+import { createResponse, generateToken } from '../utils';
 
 export const register = expressAsyncHandler(async (req, res, next) => {
   const { full_name, email, password } = req.body;

@@ -1,5 +1,5 @@
 import z from 'zod';
-import logger from './logger';
+import { logger } from './logger';
 
 const _config = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
